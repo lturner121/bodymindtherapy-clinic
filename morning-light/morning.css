@@ -1,0 +1,108 @@
+/* Morning Light. The page edge stays fixed while the painting moves inside it. */
+.landscape {pointer-events:none}
+.paper-edge {height:100%;max-width:2260px;margin-left:auto;container-type:size;overflow:hidden}
+.painting {height:100%}
+.painting picture,.painting img {display:block;width:100%;height:100%;object-fit:cover}
+.painting img {object-position:52% 50%}
+.sketchbook {overflow:hidden;border-radius:14px}
+.sketchbook .drawing {border-radius:0}
+@media (max-width:1160px) {.painting img {object-position:46% 50%}}
+@media (max-width:960px) {.painting img {object-position:58% 50%}}
+@media (max-width:760px) {.painting img {object-position:50% calc(100% + max(0px,79vw - 534px))}}
+
+@supports (width:1cqw) and (mask-image:linear-gradient(black,transparent)) {
+  /* Register every layer against the full artboard, including the part cropped
+     by the viewport. Keep the approved object-fit:cover crop at rest. */
+  .painting {
+    --focus:52%;
+    position:absolute;
+    height:auto;
+    width:max(100cqw,100cqh * 3061 / 1312);
+    aspect-ratio:3061/1312;
+    left:var(--focus);
+    top:50%;
+    transform:translate(calc(-1 * var(--focus)), -50%);
+  }
+  @media(max-width:1160px) {.painting {--focus:46%}}
+  @media(max-width:960px) {.painting {--focus:58%}}
+  @media(max-width:760px) {
+    .painting {
+      --focus:50%;
+      width:max(100cqw,56.25cqh);
+      aspect-ratio:9/16;
+      top:auto;
+      bottom:min(0px,534px - 79vw);
+      transform:translateX(-50%);
+    }
+  }
+
+  @media screen and (prefers-reduced-motion:no-preference) and (forced-colors:none) {
+    .welcome[data-depth] .painting {
+      /* Scroll Craft's flow position includes the approach from below the
+         viewport. Use only the first part of this page's departure. */
+      --step:clamp(0,(var(--sc-p) - var(--start)) * var(--speed),1);
+      --step-out:calc(var(--step) * (2 - var(--step)));
+      --pivot:75.4% 47%;
+      --hills:5.6%;
+      --field:4.35%;
+      --image:url("assets/peak-path.webp");
+      --canopy:linear-gradient(to right,transparent 65%,#000 72%),linear-gradient(#000 33.5%,transparent 35%);
+      --meadow:linear-gradient(transparent 44%,#000 48.5%);
+      --verge:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 428' preserveAspectRatio='none'%3E%3Cdefs%3E%3Cfilter id='edge'%3E%3CfeGaussianBlur stdDeviation='2.4'/%3E%3C/filter%3E%3C/defs%3E%3Cpath filter='url(%23edge)' d='M-20 310L300 280 482 278 555 299 630 308 685 346 645 374 612 382 566 448H-20ZM715 448L765 387 790 351 837 327 889 323 956 293 1020 304V448Z'/%3E%3C/svg%3E");
+    }
+    .welcome[data-depth] .painting picture {
+      /* The far ridge is the slowest plane relative to the viewport. */
+      transform-origin:var(--pivot);
+      transform:translate3d(0,calc(var(--hills) * var(--step-out)),0) scale(calc(1 + .012 * var(--step-out)));
+    }
+    .welcome[data-depth] .painting div {
+      position:absolute;
+      inset:0;
+      background:var(--image) center / 100% 100% no-repeat;
+      mask-size:100% 100%;
+      mask-repeat:no-repeat;
+    }
+    .bough {
+      mask-image:var(--canopy);
+      mask-composite:intersect;
+      transform-origin:87% 4%;
+      transform:scale(calc(1 + .07 * var(--step-out))) rotate(calc(1.25deg * var(--step-out)));
+    }
+    .trail {
+      /* The walker, shadow, path and stone walls always move together. */
+      mask-image:var(--meadow);
+      transform-origin:var(--pivot);
+      transform:translate3d(0,calc(var(--field) * var(--step-out)),0) scale(calc(1 + .046 * var(--step-out)));
+    }
+    .grasses {
+      mask-image:var(--verge);
+      transform-origin:var(--pivot);
+      transform:translate3d(0,calc(-1.6% * var(--step-out)),0) scale(calc(1 + .096 * var(--step-out)));
+    }
+
+    @media(max-width:760px) {
+      .welcome[data-depth] .painting {
+        --pivot:60% 73%;
+        --hills:2.3%;
+        --field:1.85%;
+        --image:url("assets/peak-path-phone.webp");
+        --canopy:linear-gradient(to right,transparent 43%,#000 54%),linear-gradient(#000 69.6%,transparent 70.7%);
+        --meadow:linear-gradient(transparent 72%,#000 73.6%);
+        --verge:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 385 684' preserveAspectRatio='none'%3E%3Cdefs%3E%3Cfilter id='edge'%3E%3CfeGaussianBlur stdDeviation='1.8'/%3E%3C/filter%3E%3C/defs%3E%3Cpath filter='url(%23edge)' d='M-20 604L52 591 120 590 154 600 178 616 194 635 155 653 129 698H-20ZM211 698L243 662 265 634 302 615 332 603 399 593V700Z'/%3E%3C/svg%3E");
+      }
+      .bough {transform-origin:81% 54%}
+      .grasses {transform:translate3d(0,calc(-.75% * var(--step-out)),0) scale(calc(1 + .078 * var(--step-out)))}
+    }
+
+    /* Let the path reappear in the sketchbook as the whole spread comes into view. */
+    .ways[data-depth] .drawing {
+      transform-origin:57% 67%;
+      transform:scale(calc(1 + .052 * clamp(0,1 - var(--sc-p) * 2.15,1)));
+    }
+  }
+}
+
+@media(prefers-reduced-motion:reduce) {
+  .more:hover .i-arrow-right,.topic-links a:hover .icon,.story-teaser a:hover .icon,
+  button:active,.button:active {transform:none}
+}
