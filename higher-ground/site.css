@@ -559,6 +559,8 @@ details[open]>summary .icon{transform:rotate(180deg)}
 :is(.reflection-home,.losses) figure{grid-area:1/2;max-width:484px;justify-self:end}
 .reflection-home .drawing{aspect-ratio:1/1}
 .opening .actions a{min-height:48px}
+/* The skyline behind the secondary link is darker than the page background. */
+.opening .more:hover{color:#672511}
 .group-lead{gap:clamp(40px,6vw,100px);grid-template-columns:minmax(0,.79fr) minmax(0,1.21fr)}
 .group-lead figure{max-width:415px;justify-self:center}
 .group-lead img{aspect-ratio:4/5}
