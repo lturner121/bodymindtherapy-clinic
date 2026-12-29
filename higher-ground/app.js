@@ -75,7 +75,13 @@ if (topics) {
   const links = [...topics.querySelectorAll('a[href^="#"]')];
   const sections = links.map(link => document.getElementById(link.hash.slice(1)));
   function showTopic() {
-    const current = sections.filter(el => el.getBoundingClientRect().top <= 120).pop() || sections[0];
+    const atEnd = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
+    let current = sections.filter(el => el.getBoundingClientRect().top <= 120).pop() || sections[0];
+    // A tall screen can fit the last two headings even at the very end of the page.
+    if (atEnd) {
+      const target = sections.find(el => '#' + el.id === location.hash);
+      current = target && target.getBoundingClientRect().top >= 0 ? target : sections[sections.length - 1];
+    }
     links.forEach((link, i) => {
       if (sections[i] === current) link.setAttribute('aria-current', 'location');
       else link.removeAttribute('aria-current');
@@ -83,12 +89,14 @@ if (topics) {
   }
   window.addEventListener('scroll', showTopic, {passive:true});
   window.addEventListener('resize', showTopic);
+  window.addEventListener('hashchange', showTopic);
+  window.addEventListener('pageshow', showTopic);
   showTopic();
 }
 
 const form = document.querySelector('#enquiry-form');
 if (form) {
-const requestCall = new URLSearchParams(location.search).has('call');
+  const requestCall = new URLSearchParams(location.search).has('call');
   const subject = requestCall ? 'Clarity call request' : 'Therapy enquiry';
   if (requestCall) {
     const greeting = 'Hello Jacqueline,\n\nI’d like to arrange a free clarity call. When would be a good time to speak?';
@@ -103,6 +111,10 @@ const requestCall = new URLSearchParams(location.search).has('call');
   const manual = document.querySelector('#manual-copy');
   const recipient = document.querySelector('.direct a[href^="mailto:"]').textContent.trim();
   const {name:sender, email, message} = form.elements;
+  function showStatus(text) {
+    status.textContent = text;
+    status.scrollIntoView({block:'nearest', behavior:'instant'});
+  }
   function prepare() {
     sender.setCustomValidity(sender.value.trim() ? '' : 'Please enter your name.');
     message.setCustomValidity(message.value.trim() ? '' : 'Please enter a message.');
@@ -119,7 +131,7 @@ const requestCall = new URLSearchParams(location.search).has('call');
     const body = prepare();
     if (!body) return;
     manual.hidden = true;
-    status.textContent = 'Review and send the draft in your email app. If the app didn’t open, choose “Copy message” and paste the text into a new email.';
+    showStatus('Review and send the draft in your email app. If it didn’t open, choose “Copy message” and paste the text into a new email.');
     location.href = 'mailto:' + recipient + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
   });
   document.querySelector('#copy').addEventListener('click', async () => {
@@ -128,14 +140,15 @@ const requestCall = new URLSearchParams(location.search).has('call');
     manual.hidden = true;
     try {
       await navigator.clipboard.writeText(body);
-      status.textContent = 'Message copied. Paste it into a new email to ' + recipient + '.';
+      showStatus('Message copied. Paste it into a new email to ' + recipient);
     } catch {
-      status.textContent = 'Your message couldn’t be copied automatically. Copy the draft below and email it to ' + recipient + '.';
+      showStatus('Automatic copy didn’t work. Copy the draft below and email it to ' + recipient);
       const draft = document.querySelector('#draft');
       manual.hidden = false;
       draft.value = body;
-      draft.focus();
+      draft.focus({preventScroll:true});
       draft.select();
+      draft.scrollIntoView({block:'nearest', behavior:'instant'});
     }
   });
   form.closest('.composer').hidden = false;

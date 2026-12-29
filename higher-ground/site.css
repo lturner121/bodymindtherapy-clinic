@@ -593,6 +593,11 @@ details[open]>summary .icon{transform:rotate(180deg)}
 .client-words blockquote{font-size:clamp(21px,1.6vw,26px);line-height:1.48;letter-spacing:-.02em;color:var(--deep)}
 .client-words figure:target{background:var(--mist);box-shadow:0 0 0 14px var(--mist);border-radius:5px}
 .enquiry .composer p{font-size:17px}
+#enquiry-status,#draft{scroll-margin-block:20px}
+.directory a:hover:not([aria-current]){background:transparent;color:var(--rust)}
+@media(hover:none){
+  .directory a:hover:not([aria-current]){color:inherit}
+}
 .visit .travel{margin-top:0}
 @media(min-width:761px){
   .enquiry{grid-template-rows:auto 1fr;row-gap:24px}
