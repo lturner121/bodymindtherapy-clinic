@@ -1,4 +1,4 @@
-/* Keep motion local to the coastal panorama and studio photograph. The page and its links work without it. */
+/* Keep motion local to the coastal panorama and mirror photograph. The page and its links work without it. */
 (() => {
   const hero = document.querySelector('.welcome');
   const book = document.querySelector('.ways');

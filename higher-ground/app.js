@@ -88,6 +88,17 @@ if (topics) {
 
 const form = document.querySelector('#enquiry-form');
 if (form) {
+const requestCall = new URLSearchParams(location.search).has('call');
+  const subject = requestCall ? 'Clarity call request' : 'Therapy enquiry';
+  if (requestCall) {
+    const greeting = 'Hello Jacqueline,\n\nI’d like to arrange a free clarity call. When would be a good time to speak?';
+    document.querySelector('.enquiry h1').textContent = 'Request a free call';
+    document.querySelector('.enquiry h1 + p').textContent = 'A clarity call lasts up to 15 minutes. You can tell me a little about what’s on your mind and ask me questions. We’ll agree a time by phone or email.';
+    const contact = document.querySelector('.direct a[href^="mailto:"]');
+    contact.href += '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(greeting);
+    if (!form.elements.message.value) form.elements.message.value = greeting;
+  }
+
   const status = document.querySelector('#enquiry-status');
   const manual = document.querySelector('#manual-copy');
   const recipient = document.querySelector('.direct a[href^="mailto:"]').textContent.trim();
@@ -109,7 +120,7 @@ if (form) {
     if (!body) return;
     manual.hidden = true;
     status.textContent = 'Review and send the draft in your email app. If the app didn’t open, choose “Copy message” and paste the text into a new email.';
-    location.href = 'mailto:' + recipient + '?subject=Therapy%20enquiry&body=' + encodeURIComponent(body);
+    location.href = 'mailto:' + recipient + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
   });
   document.querySelector('#copy').addEventListener('click', async () => {
     const body = prepare();
